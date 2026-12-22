@@ -3,12 +3,12 @@ import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { ContainerSummary } from "../../../types/tauri/commands/docker/ContainerSummary";
+import { ContainerDetails } from "../../../types/tauri/commands/docker/ContainerSummary";
 import PrimaryPageLayout from "../../shared/layout/primaryPageLayout";
 
 import ContainersTable from "./containersTable";
 
-export interface DockerContainerSummary extends ContainerSummary {
+export interface DockerContainerSummary extends ContainerDetails {
   key: string;
   name?: string;
   composeProject?: string;
@@ -25,14 +25,14 @@ const formatContainerName = (names?: string[]) => {
 };
 
 const mapContainers = (
-  containers: ContainerSummary[],
+  containers: ContainerDetails[],
 ): DockerContainerSummary[] =>
   containers.map((container) => ({
     ...container,
-    key: container.Id ?? crypto.randomUUID(),
-    // TODO map labels into their own object, possibly on the rust side
-    composeProject: container.Labels?.["com.docker.compose.project"],
-    name: formatContainerName(container.Names),
+    // TODO do all of this on the rust side
+    key: container.id ?? crypto.randomUUID(),
+    name: formatContainerName(container.name ? [container.name]: undefined),
+    composeProject: container.project
   }));
 
 function ContainerList() {
@@ -46,7 +46,7 @@ function ContainerList() {
 
   const getContainers = useCallback(async () => {
     // TODO extract these invoke functions out to a common file
-    const dockerContainers = await invoke<ContainerSummary[] | undefined>(
+    const dockerContainers = await invoke<ContainerDetails[] | undefined>(
       "list_containers",
     );
 

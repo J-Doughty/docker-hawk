@@ -3,13 +3,13 @@ use bollard::{
         ListContainersOptionsBuilder, ListImagesOptionsBuilder, RemoveContainerOptions,
         StartContainerOptions, StopContainerOptions,
     },
-    secret::{ContainerSummary, ImageSummary},
+    secret::ImageSummary,
 };
 use tauri::State;
 
-use crate::app_state::AppState;
 use crate::docker::containers;
 use crate::docker::images;
+use crate::{app_state::AppState, docker::container_details::ContainerDetails};
 
 #[tauri::command]
 pub async fn list_images(state: State<'_, AppState>) -> Result<Vec<ImageSummary>, String> {
@@ -21,12 +21,14 @@ pub async fn list_images(state: State<'_, AppState>) -> Result<Vec<ImageSummary>
 pub async fn list_containers(
     state: State<'_, AppState>,
     include_stopped: Option<bool>,
-) -> Result<Vec<ContainerSummary>, String> {
+) -> Result<Vec<ContainerDetails>, String> {
     let options = ListContainersOptionsBuilder::new()
         .all(include_stopped.unwrap_or(true))
         .build();
 
-    containers::get_all_containers(&state.docker_connection, options).await
+    let container_summaries =
+        containers::get_all_containers(&state.docker_connection, options).await;
+    Ok(containers::map_container_details(container_summaries?).await)
 }
 
 #[tauri::command]

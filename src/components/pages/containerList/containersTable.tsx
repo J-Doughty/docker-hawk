@@ -1,7 +1,7 @@
-import Typography from "@mui/material/Typography";
 
 import { NoArgCallback } from "../../../types/frontend/functions/functionTypes";
 import { ContainerSummaryStateEnum } from "../../../types/tauri/commands/docker/ContainerSummary";
+import KeyValueTable from "../../shared/keyValueTable/keyValueTable";
 import ExpandableTable from "../../shared/table/expandableTable";
 import {
   ColumnDefinition,
@@ -67,33 +67,41 @@ function ContainersTable({
   ];
 
   const columnsToHideAtBreakpoint: ColumnsToHideAtBreakpoint<ContainerTableColumnFields> =
-  {
-    xs: ["image", "state", "containerId", "status"],
-    sm: ["image", "state"],
-  };
+    {
+      xs: ["image", "state", "containerId", "status"],
+      sm: ["image", "state"],
+    };
 
   const filters: FilterDefinition<
     ContainerTableColumnFields,
     AdditionalContainerData
   >[] = [
-      {
-        predicate: (rowData, filterValue) =>
-          filterValue === true || rowData.additionalData.isRunning,
-        type: "toggle",
-        name: "showStoppedContainers",
-        label: "Show stopped containers",
-        default: true,
-      },
-      {
-        field: "composeProject",
-        predicate: (rowData, filterValue) =>
-          (filterValue ? filterValue === rowData.composeProject : true),
-        type: "select",
-        name: "composeProject",
-        label: "Show stopped containers",
-        default: "",
-      },
-    ];
+    {
+      predicate: (rowData, filterValue) =>
+        filterValue === true || !rowData.name?.toString().startsWith("k8"),
+      type: "toggle",
+      name: "showK8Containers",
+      label: "Show K8 containers",
+      default: false,
+    },
+    {
+      predicate: (rowData, filterValue) =>
+        filterValue === true || rowData.additionalData.isRunning,
+      type: "toggle",
+      name: "showStoppedContainers",
+      label: "Show stopped containers",
+      default: true,
+    },
+    {
+      field: "composeProject",
+      predicate: (rowData, filterValue) =>
+        (filterValue ? filterValue === rowData.composeProject : true),
+      type: "select",
+      name: "composeProject",
+      label: "Show stopped containers",
+      default: "",
+    },
+  ];
 
   return (
     <ExpandableTable
@@ -131,21 +139,41 @@ function ContainersTable({
       rows={containers.map((container) => ({
         id: container.key,
         name: container.name,
-        containerId: container.Id?.slice(0, 11),
-        image: container.Image,
-        state: container.State,
-        status: container.Status,
+        // TODO why is this sliced
+        containerId: container.id?.slice(0, 11),
+        image: container.image,
+        state: container.state, 
+        status: container.status,
         composeProject: container.composeProject ?? "-",
         expanded: {
+          // TODO maybe show container stats here too?
+          // TODO update to be container name with container status badge next to it
           title: "Container details",
           body: (
-            <Typography>
-              <strong>Name:</strong> {container.name}
-            </Typography>
+            <KeyValueTable
+              items={[
+                { key: "Container", value: container.name },
+                { key: "Image", value: container.image },
+                {
+                  key: "Created",
+                  value: container.created_at
+                    ? new Date(container.created_at).toLocaleString()
+                    : "-",
+                },
+                { key: "Project", value: container.composeProject ?? "-" },
+                {
+                  key: "Ports",
+                  value:
+                    container.ports?.map(
+                      ([privatePort, publicPort]) => `${privatePort}:${publicPort}`,
+                    ).join(", ") ?? "-",
+                },
+              ]}
+            />
           ),
         },
         additionalData: {
-          isRunning: container.State === ContainerSummaryStateEnum.RUNNING,
+          isRunning: container.state === ContainerSummaryStateEnum.RUNNING,
         },
       }))}
     />

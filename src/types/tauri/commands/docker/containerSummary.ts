@@ -1,7 +1,7 @@
-interface Port {
-  PublicPort?: number;
-  PrivatePort?: number;
-}
+// interface Port {
+//   PublicPort?: number;
+//   PrivatePort?: number;
+// }
 
 export enum ContainerSummaryStateEnum {
   EMPTY = "",
@@ -14,26 +14,19 @@ export enum ContainerSummaryStateEnum {
   DEAD = "dead",
 }
 
-interface ContainerSummaryHostConfig {
-  NetworkMode?: string;
-  Annotations?: Record<string, string>;
-}
-
-export interface ContainerSummary {
-  Id?: string;
-  Names?: string[];
-  Image?: string;
-  ImageID?: string;
-  Command?: string;
-  Created?: number;
-  Ports?: Port[];
-  SizeRw?: number;
-  SizeRootFs?: number;
-  Labels?: Record<string, string>;
-  State?: ContainerSummaryStateEnum;
-  Status?: string;
-  HostConfig?: ContainerSummaryHostConfig;
-  // Pub image_manifest_descriptor: Option<OciDescriptor>,
-  // Pub network_settings: Option<ContainerSummaryNetworkSettings>,
-  // Pub mounts: Option<Vec<MountPoint>>,
+export interface ContainerDetails {
+  id?: string;
+  name?: string;
+  names?: string[];
+  image?: string;
+  image_id?: string;
+  command?: string;
+  created_at?: number;
+  // Private port, Public port TODO use a struct for this
+  ports?: [number,number][];
+  size?: number;
+  state?: ContainerSummaryStateEnum;
+  status?: string;
+  project?: string,
+  labels?: Record<string, string>;
 }

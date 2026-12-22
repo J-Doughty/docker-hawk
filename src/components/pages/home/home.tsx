@@ -14,7 +14,7 @@ function App() {
 
   return (
     <section
-      className="flex-column flex-grow"
+      className="flex-column grow"
       style={{
         backgroundImage: `url(${hawkImage})`,
         backgroundRepeat: "no-repeat",
