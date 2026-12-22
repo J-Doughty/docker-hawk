@@ -14,7 +14,6 @@ pub async fn get_all_containers(
         .map_err(|err| format!("{err}"))
 }
 
-// TODO would need to do this in the event listener too
 pub async fn map_container_details(containers: Vec<ContainerSummary>) -> Vec<ContainerDetails> {
     containers.into_iter().map(ContainerDetails::from).collect()
 }

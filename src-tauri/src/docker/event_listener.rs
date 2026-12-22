@@ -92,7 +92,8 @@ async fn handle_docker_event(
             .await
             .map_err(DockerEventError::Containers)?;
 
-            app_handle.emit("containers-updated", &containers)?;
+            let mapped_containers = containers::map_container_details(containers).await;
+            app_handle.emit("containers-updated", &mapped_containers)?;
         }
         EventMessageTypeEnum::IMAGE => {
             println!("Image {:?}", event);
