@@ -1,6 +1,6 @@
 
 import { NoArgCallback } from "../../../types/frontend/functions/functionTypes";
-import { ContainerSummaryStateEnum } from "../../../types/tauri/commands/docker/ContainerSummary";
+import { ContainerSummaryStateEnum } from "../../../types/tauri/commands/docker/ContainerDetails";
 import KeyValueTable from "../../shared/keyValueTable/keyValueTable";
 import ExpandableTable from "../../shared/table/expandableTable";
 import {
@@ -148,6 +148,7 @@ function ContainersTable({
         expanded: {
           // TODO maybe show container stats here too?
           // TODO update to be container name with container status badge next to it
+          // TODO improve the side drawer
           title: "Container details",
           body: (
             <KeyValueTable
@@ -157,7 +158,7 @@ function ContainersTable({
                 {
                   key: "Created",
                   value: container.created_at
-                    ? new Date(container.created_at).toLocaleString()
+                    ? new Date(container.created_at).toLocaleDateString()
                     : "-",
                 },
                 { key: "Project", value: container.composeProject ?? "-" },
@@ -165,7 +166,7 @@ function ContainersTable({
                   key: "Ports",
                   value:
                     container.ports?.map(
-                      ([privatePort, publicPort]) => `${privatePort}:${publicPort}`,
+                      (ports) => `${ports.private}:${ports.public}`,
                     ).join(", ") ?? "-",
                 },
               ]}

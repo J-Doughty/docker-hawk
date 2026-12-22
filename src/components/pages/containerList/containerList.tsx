@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
-import { ContainerDetails } from "../../../types/tauri/commands/docker/ContainerSummary";
+import { ContainerDetails } from "../../../types/tauri/commands/docker/ContainerDetails";
 import PrimaryPageLayout from "../../shared/layout/primaryPageLayout";
 
 import ContainersTable from "./containersTable";

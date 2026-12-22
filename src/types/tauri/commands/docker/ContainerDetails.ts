@@ -1,7 +1,7 @@
-// interface Port {
-//   PublicPort?: number;
-//   PrivatePort?: number;
-// }
+interface PortMapping {
+  private?: number;
+  public?: number;
+}
 
 export enum ContainerSummaryStateEnum {
   EMPTY = "",
@@ -22,8 +22,7 @@ export interface ContainerDetails {
   image_id?: string;
   command?: string;
   created_at?: number;
-  // Private port, Public port TODO use a struct for this
-  ports?: [number,number][];
+  ports?: PortMapping[];
   size?: number;
   state?: ContainerSummaryStateEnum;
   status?: string;
