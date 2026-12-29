@@ -1,6 +1,6 @@
 
 import { NoArgCallback } from "../../../types/frontend/functions/functionTypes";
-import { ContainerSummaryStateEnum } from "../../../types/tauri/commands/docker/ContainerDetails";
+import { ContainerDetails, ContainerSummaryStateEnum } from "../../../types/tauri/commands/docker/ContainerDetails";
 import KeyValueTable from "../../shared/keyValueTable/keyValueTable";
 import ExpandableTable from "../../shared/table/expandableTable";
 import {
@@ -12,7 +12,6 @@ import {
 import DeleteContainerButton from "./actions/deleteContainerButton";
 import StartContainerButton from "./actions/startContainerButton";
 import StopContainerButton from "./actions/stopContainerButton";
-import { DockerContainerSummary } from "./containerList";
 
 type ContainerTableColumnFields =
   | "name"
@@ -30,7 +29,7 @@ function ContainersTable({
   containers,
   refreshData,
 }: {
-  containers: DockerContainerSummary[];
+  containers: ContainerDetails[];
   refreshData: NoArgCallback;
 }) {
   const columnDefinitions: ColumnDefinition<ContainerTableColumnFields>[] = [
@@ -144,7 +143,7 @@ function ContainersTable({
         image: container.image,
         state: container.state, 
         status: container.status,
-        composeProject: container.composeProject ?? "-",
+        composeProject: container.project ?? "-",
         expanded: {
           // TODO maybe show container stats here too?
           // TODO update to be container name with container status badge next to it
@@ -160,7 +159,7 @@ function ContainersTable({
                     ? new Date(container.created_at).toLocaleDateString()
                     : "-",
                 },
-                { key: "Project", value: container.composeProject ?? "-" },
+                { key: "Project", value: container.project ?? "-" },
                 {
                   key: "Ports",
                   value:

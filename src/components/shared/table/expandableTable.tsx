@@ -126,7 +126,7 @@ function ExpandableTable<T extends string, U extends AdditionalDataBase>({
         columnVisibilityModel={computedVisibility}
         onColumnVisibilityModelChange={onColumnVisibilityModelChange}
         disableColumnMenu
-        // TODO On the toolbar, overriden reset columns so that it clears user defined columns
+        // TODO On the toolbar, override reset columns so that it clears user defined columns
         // and sets the columns for the breakpoint
         showToolbar
         disableDensitySelector

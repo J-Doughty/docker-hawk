@@ -1,3 +1,4 @@
+use rand::distr::{Alphanumeric, SampleString};
 use std::collections::{HashMap, HashSet};
 
 use bollard::{models::ContainerSummary, models::ContainerSummaryStateEnum, models::MountPoint};
@@ -11,6 +12,7 @@ pub struct PortMapping {
 
 #[derive(serde::Serialize)]
 pub struct ContainerDetails {
+    pub key: String,
     pub id: Option<String>,
     pub names: Option<Vec<String>>,
     pub name: Option<String>,
@@ -51,14 +53,22 @@ impl ContainerDetails {
             })
             .collect();
 
+        let primary_name = container_summary
+            .names
+            .as_ref()
+            .and_then(|v| v.first())
+            .map(|name| name.strip_prefix('/').unwrap_or(name).to_string());
+
+        let project = container_summary
+            .labels
+            .as_ref()
+            .and_then(|labels| labels.get("com.docker.compose.project").cloned());
+
         return ContainerDetails {
+            key: Alphanumeric.sample_string(&mut rand::rng(), 8),
             id: container_summary.id,
-            // TODO this cloning is not best practice
-            names: container_summary.names.clone(),
-            name: container_summary
-                .names
-                .as_ref()
-                .and_then(|v| v.first().cloned()),
+            names: container_summary.names,
+            name: primary_name,
             image: container_summary.image,
             image_id: container_summary.image_id,
             state: container_summary.state,
@@ -67,10 +77,8 @@ impl ContainerDetails {
             cmd: container_summary.command,
             created_at: created_at_date,
             ports: port_mappings,
-            labels: container_summary.labels.clone(),
-            project: container_summary
-                .labels
-                .and_then(|labels| labels.get("com.docker.compose.project").cloned()),
+            labels: container_summary.labels,
+            project,
             mounts: container_summary.mounts,
         };
     }

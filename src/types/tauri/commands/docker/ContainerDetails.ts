@@ -15,6 +15,7 @@ export enum ContainerSummaryStateEnum {
 }
 
 export interface ContainerDetails {
+  key: string,
   id?: string;
   name?: string;
   names?: string[];
