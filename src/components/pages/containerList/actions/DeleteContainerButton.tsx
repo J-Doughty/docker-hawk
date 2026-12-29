@@ -5,10 +5,8 @@ import { invoke } from "@tauri-apps/api/core";
 import CodeSnippet from "../../../shared/codeSnippet/codeSnippet";
 import SimpleDialog from "../../../shared/modal/simpleDialog";
 import ActionItem from "../../../shared/table/actionItem";
-
 import { ActionIconProps } from "./types";
 
-// TODO make component names consistent, pascal case?
 function DeleteContainerButton({
   containerName,
   refreshData,

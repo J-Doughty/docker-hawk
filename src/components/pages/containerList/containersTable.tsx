@@ -9,9 +9,9 @@ import {
   FilterDefinition,
 } from "../../shared/table/types";
 
-import DeleteContainerButton from "./actions/DeleteContainerButton";
-import StartContainerButton from "./actions/StartContainerButton";
-import StopContainerButton from "./actions/StopContainerButton";
+import DeleteContainerButton from "./actions/deleteContainerButton";
+import StartContainerButton from "./actions/startContainerButton";
+import StopContainerButton from "./actions/stopContainerButton";
 import { DockerContainerSummary } from "./containerList";
 
 type ContainerTableColumnFields =
@@ -139,7 +139,7 @@ function ContainersTable({
       rows={containers.map((container) => ({
         id: container.key,
         name: container.name,
-        // TODO why is this sliced
+        // Slice this to get the short name
         containerId: container.id?.slice(0, 11),
         image: container.image,
         state: container.state, 
@@ -148,7 +148,6 @@ function ContainersTable({
         expanded: {
           // TODO maybe show container stats here too?
           // TODO update to be container name with container status badge next to it
-          // TODO improve the side drawer
           title: "Container details",
           body: (
             <KeyValueTable

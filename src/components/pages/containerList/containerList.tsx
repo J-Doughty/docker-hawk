@@ -5,7 +5,6 @@ import { listen } from "@tauri-apps/api/event";
 
 import { ContainerDetails } from "../../../types/tauri/commands/docker/ContainerDetails";
 import PrimaryPageLayout from "../../shared/layout/primaryPageLayout";
-
 import ContainersTable from "./containersTable";
 
 export interface DockerContainerSummary extends ContainerDetails {
